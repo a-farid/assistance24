@@ -1,12 +1,11 @@
 import random
 import time
-from typing import List, Dict
-# pyrefly: ignore [missing-import]
 from fastapi import Depends, HTTPException
+from settings.standarization import TokenPayload
 from database import redis_get, redis_set, db
 from database.firebase_utils import send_push_notification
 from database.models import FCMToken, User
-from schemas.user_schemas import T_FCMToken, T_TokenData, T_User, T_UserInDb, T_UserInDbAdmin
+from schemas.user_schemas import T_FCMToken, T_User, T_UserInDb, T_UserInDbAdmin
 from services.jwt_svc import JWTService
 from settings import Config
 import hashlib
@@ -23,7 +22,7 @@ class AuthServices:
         pass
 
     async def notify_all_admins(self, title: str, message: str, link: str):
-            admins_list = await db.user.filter_all(roles=["admin"])         # type: ignore
+            admins_list = await db.user.filter_all(schema=T_User, roles=["admin"])         # type: ignore
             # Todo: check the admin list and send the notification only to the valid tokens, if the token is expired, update the status in DB to "expired" and do not send the notification
             for admin in admins_list:
                 await send_push_notification(admin.id, admin.fcm_token, title, message, link) # type: ignore
@@ -153,9 +152,9 @@ class AuthServices:
         await redis_set(str(user.id), T_UserInDb(**updated_user.to_dict()))
         return updated_user
 
-    async def change_password(self, body: dict, token:T_User):
-        if token.id:
-            user = await db.user.filter_by_id(token.id)
+    async def change_password(self, body: dict, token:TokenPayload):
+        if token.user_id:
+            user = await db.user.filter_by_id(token.user_id)
 
             if not jwt_s.verify_password(body.get("old_password"), user.hashed_password): # type: ignore
                 raise HTTPException(status_code=400, detail="Invalid old password")
@@ -208,8 +207,8 @@ class AuthServices:
             return True
         else: return False
 
-    async def get_user_from_token(self, payload = Depends(jwt_s.authorized_token)) -> T_User:
-        user = await self.get_user(payload.get("user_id"))
+    async def get_user_from_token(self, token:TokenPayload = Depends(jwt_s.authorized_token)) -> T_User:
+        user = await self.get_user(token.user_id)
         return T_User(**user.model_dump())
 
     async def get_user(self, user_id) -> T_User:

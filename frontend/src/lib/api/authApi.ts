@@ -49,26 +49,18 @@ export function useLogoutMutation() {
 
   return useMutation({
     mutationFn: async () => {
-      // 💡 Architectural Fix: If the token is missing, bypass the backend call entirely to avoid a 401 loop
-      const hasToken = document.cookie.includes("access_token");
-      if (!hasToken) {
-        log.info("AuthMutation", "No active token found in storage. Proceeding with local cache purge...");
-        return { message: "Locally logged out." };
-      }
 
       const response = await api.post("/auth/logout");
       return response.data;
     },
-    onMutate: () => {
-      // 💡 Architectural Fix: Optimistically wipe local state immediately so the UI doesn't hang
-      log.info("AuthMutation", "Executing optimistic local session teardown...");
-      clearAuth();
-      queryClient.clear();
-    },
-    onSettled: () => {
-      // Ensure the user is pushed to the login screen regardless of network success or failure
-      if (typeof window !== "undefined") {
-        window.location.href = "/login";
+    onSuccess: (data: any) => {
+      if (data?.success) {
+        // Direct atomic update to persistent Zustand memory
+        log.info("AuthMutation", "Executing optimistic local session teardown...");
+
+        clearAuth();
+        // Clear old caches from prior logged-in user profiles
+        queryClient.clear();
       }
     },
   });

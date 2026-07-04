@@ -20,7 +20,6 @@ export default function FilterUsersRole({setPage, setRoleFilter, roleFilter}: an
   return (
       <div className="flex flex-col md:flex-row md:items-center md:justify-between space-y-4 md:space-y-0">
         <div className="space-y-2">
-          <h2 className="text-xl font-semibold text-gray-800 tracking-tight">{t('title')}</h2>          
           <ToggleButtonGroup
             value={roleFilter}
             exclusive

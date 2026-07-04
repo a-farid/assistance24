@@ -1,30 +1,46 @@
-from typing import Generic, Type, TypeVar, Optional
+from typing import Generic, List, Type, TypeVar, Optional
 from pydantic import BaseModel # pyrefly: ignore [missing-import]
 from fastapi.responses import JSONResponse # pyrefly: ignore [missing-import]
 from datetime import datetime, date
 from uuid import UUID
 from fastapi.encoders import jsonable_encoder # pyrefly: ignore [missing-import]
 from typing import Any, Dict
-from fastapi import Query # pyrefly: ignore [missing-import]
+from fastapi import Query
 
+from schemas.user_schemas import T_User # pyrefly: ignore [missing-import]
 
 # 1. Define the generic TypeVar to represent your dataset payload
 T = TypeVar("T")
 
-
-# 2. Define the structural schema for the paginated wrapper and one record response
-class PaginatedPayload(BaseModel, Generic[T]):
-    items: Optional[T] = None
+class ApiResponseAll(BaseModel, Generic[T]):
+    success: Optional[bool] = True
+    items: Optional[List[T]] = None  # Crucial: Must be List[T] to accept the database array
     status_code: int = 200
     message: Optional[str] = None
-    current_page: Optional[int] = None
-    total_pages: Optional[int] = None
-    total_records: Optional[int] = None
-    limit: Optional[int] = None
+    current_page: Optional[int] = 0
+    total_pages: Optional[int] = 0
+    total_records: Optional[int] = 0
+    limit: Optional[int] = 0
 
-class ApiResponseAll(BaseModel, Generic[T]):
-    success: bool
-    data: PaginatedPayload[T]
+class TokenPayload(BaseModel):
+    username: str
+    role: str
+    user_id: str
+
+    @classmethod
+    async def create_refresh_access_tokens(cls, user: T_User) -> "TokenPayload":
+        """
+        Create new access and refresh tokens directly typed using keyword arguments.
+        """
+        # Instantiate the model directly without dictionary parsing
+        resp = cls(
+            username=str(user.username),
+            role=str(user.role),
+            user_id=str(user.id)
+        )
+        
+        return resp
+    
 class ApiResponseOne(BaseModel, Generic[T]):
     success: bool
     item: Optional[T] = None
@@ -69,43 +85,7 @@ def pagination_params(page: int = Query(1, ge=1), limit: int = Query(10, ge=1, l
     """Dependency to handle pagination parameters for all routes."""
     return {"page": page, "limit": limit}
 
-def json_response_pagination(items=None, current_page=None, total_pages=None, total_records=None, limit=None, status_code=200, message=None):
-    """
-    Standardized JSON response with optional pagination details.
-
-    Args:
-        items (optional): The response items (can be a list, dict, or any serializable type).
-        status_code (int): HTTP status code for the response.
-        message (str, optional): A short description of the response.
-        current_page (int, optional): The current page number.
-        total_pages (int, optional): The total number of pages.
-        total_records (int, optional): The total number of records.
-        limit (int, optional): The maximum number of items returned.
-
-    Returns:
-        JSONResponse: A FastAPI JSON response with a consistent structure.
-    """
-
-    serialized_data = serialize_data(items)
-
-    response_content = {"success": True}
-
-    if message is not None:
-        response_content["message"] = message
-    if current_page is not None:
-        response_content["current_page"] = current_page
-    if total_pages is not None:
-        response_content["total_pages"] = total_pages
-    if total_records is not None:
-        response_content["total_records"] = total_records
-    if limit is not None:
-        response_content["limit"] = limit
-    if items is not None:
-        response_content["items"] = jsonable_encoder(serialized_data)
-
-    return JSONResponse(content=response_content, status_code=status_code)
-
-def json_response_one(item=None, status_code=200, message=None):
+def json_response_one(item=None, status_code=200, message="Item retrieved succesfully"):
     """
     Standardized JSON response.
 
@@ -120,10 +100,8 @@ def json_response_one(item=None, status_code=200, message=None):
 
     serialized_data = serialize_data(item)
 
-    response_content = {"success": True}
+    response_content = {"success": True, "message": message}
 
-    if message is not None:
-        response_content["message"] = message
     if item is not None:
         response_content["item"] = jsonable_encoder(serialized_data)
     if status_code is not None:

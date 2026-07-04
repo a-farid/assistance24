@@ -1,19 +1,15 @@
 import os
-# pyrefly: ignore [missing-import]
 from sqlalchemy import Column, String, DateTime, func
-# pyrefly: ignore [missing-import]
 from sqlalchemy.ext.declarative import declarative_base
-# pyrefly: ignore [missing-import]
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
-# pyrefly: ignore [missing-import]
 from sqlalchemy.ext.asyncio import async_sessionmaker
-# pyrefly: ignore [missing-import]
 from sqlalchemy.future import select
 import uuid
 from datetime import datetime
 from typing import Dict, Optional as Opt, List, Type, TypeVar, Union
-# pyrefly: ignore [missing-import]
 from sqlalchemy.orm import selectinload
+from pydantic import BaseModel
+from schemas.analytics import ApiResponseAll
 
 # 1. Extract environment-driven connection arguments with fallback values
 DB_USER = os.getenv("DB_USER", "assistance_admin")
@@ -41,6 +37,8 @@ Base = declarative_base()
 
 # Type variable for model classes
 T = TypeVar('T', bound='DB_BaseModel')
+S = TypeVar("S", bound=BaseModel)
+
 
 class DB_BaseModel(Base):
     __abstract__ = True
@@ -90,11 +88,13 @@ class DB_BaseModel(Base):
     @classmethod
     async def get_all(
         cls: Type[T],
+        schema: Type[S],              # 1. Inject the explicit Pydantic verification schema
         relationships: Opt[List[str]] = None,
         limit: int = 10,
         page: int = 1
-    ) -> Dict[str, Union[List[T], int]]:
+    ) -> ApiResponseAll[S]:           # Returns a response wrapping the Pydantic schema type
         async with AsyncSessionLocal() as session:
+            # ... (keep your existing pagination calculation logic identical) ...
             total_records = await session.execute(select(func.count()).select_from(cls))
             total_records = total_records.scalar()
 
@@ -110,27 +110,40 @@ class DB_BaseModel(Base):
                     if hasattr(cls, relation):
                         query = query.options(selectinload(getattr(cls, relation)))
 
+            query = select(cls).order_by(cls.createAt.desc())  # type: ignore
+
+            if relationships:
+                for relation in relationships:
+                    if hasattr(cls, relation):
+                        query = query.options(selectinload(getattr(cls, relation)))
+
             query = query.limit(limit).offset(offset)
-
             result = await session.execute(query)
-            items = list(result.scalars().all() or [])
+            db_items = result.scalars().all()
 
-            return {
-                "items": items,
-                "total_records": int(total_records or 0),
-                "total_pages": int(total_pages or 0),
-                "current_page": int(page or 1),
-                "limit": int(limit or 10)
-            }
+            # 2. Convert raw SQLAlchemy objects into validated Pydantic objects
+            # Pydantic v2 reads ORM attributes natively via model_validate
+            validated_items = [schema.model_validate(item) for item in db_items]
 
+            # 3. Instantiate the envelope with the serialized data transfer objects
+            return ApiResponseAll[schema](
+                success=True,
+                items=validated_items,
+                total_records=total_records,
+                total_pages=total_pages,
+                current_page=page,
+                limit=limit
+            )
+        
     @classmethod
     async def filter_all(
         cls: Type[T], 
+        schema: Type[S],              # 1. Inject the explicit Pydantic verification schema
         relationships: Opt[List[str]] = None, 
         limit: int = 10, 
         page: int = 1, 
         **criteria
-    ) -> Dict[str, Union[List[T], int]]:
+    ) -> ApiResponseAll[S]:
         criteria = {k: (str(v) if isinstance(v, uuid.UUID) else v) for k, v in criteria.items()}
         async with AsyncSessionLocal() as session:
             total_records = await session.execute(select(func.count()).select_from(cls).filter_by(**criteria))
@@ -151,15 +164,17 @@ class DB_BaseModel(Base):
             query = query.limit(limit).offset(offset)
 
             result = await session.execute(query)
-            items = result.scalars().all()
+            db_items = result.scalars().all()
+            validated_items = [schema.model_validate(item) for item in db_items]
 
-            return {
-                "items": list(items or []),
-                "total_records": total_records,
-                "total_pages": total_pages,
-                "current_page": page,
-                "limit": limit
-            }
+            return ApiResponseAll[schema](
+                success=True,
+                items=validated_items,
+                total_records=total_records,
+                total_pages=total_pages,
+                current_page=page,
+                limit=limit
+            )
 
     @classmethod
     async def get_id(cls: Type[T], **criteria) -> Opt[str]:

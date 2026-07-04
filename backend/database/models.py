@@ -45,6 +45,7 @@ class User(DB_BaseModel, Base):
     fcm_token = relationship("FCMToken", uselist=False, back_populates="user", lazy="joined")
 
 
+
 class Contract(DB_BaseModel, Base):
     __tablename__ = 'contracts'
 

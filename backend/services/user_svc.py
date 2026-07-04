@@ -1,21 +1,56 @@
 # pyrefly: ignore [missing-import]
 from fastapi import Depends, HTTPException
+from settings.standarization import TokenPayload
 from database.models import User
 from database import redis_get, redis_set, db
 from database.redis import redis_delete
-from schemas.user_schemas import T_TokenData, T_User, T_UserInDb
+from schemas.user_schemas import T_User, T_UserInDb
 from services.jwt_svc import JWTService
 from settings.mail import MailServices
-from settings.standarization import format_paginated_response
+
 import random
 
 jwt_svc = JWTService()
 mail_svc = MailServices()
 
-
 class UserServices:
     def __init__(self):
         pass
+
+    async def get_user_management_analytics(self):
+        # 1. Fetch the master record payload from the database utility layer
+        user_payload = await db.user.get_all(schema=T_User)
+        print('user_payloads', user_payload)
+        
+        # 💡 Safe extraction: default to an empty list if 'items' is missing or malformed
+        users = user_payload.items
+        if users: 
+            total_records = user_payload.total_records or 0
+
+            # 💡 2. High-Performance Python Filtering & Reduction
+            # Instead of multi-line loops, use fast generator expressions to calculate totals
+            # Counting active users (where disabled is False or not set)
+            active_users = sum(1 for u in users if not getattr(u, 'disabled', False))
+
+            disabled_users = total_records - active_users
+
+            # 💡 3. Segment Row Counts by System Role Matches
+            # These match your explicit frontend FilterRoleType contracts exactly
+            admins_count = sum(1 for u in users if getattr(u, 'role', '') == 'admin')
+            workers_count = sum(1 for u in users if getattr(u, 'role', '') == 'worker')
+            clients_count = sum(1 for u in users if getattr(u, 'role', '') == 'client')
+
+            # 4. Construct the unified Pydantic or Dictionary envelope payload
+            user_analytics = {
+                'total_users': total_records,
+                'active_users': active_users,
+                'disabled_users': disabled_users,
+                'admins_count': admins_count,
+                'workers_count': workers_count,
+                'clients_count': clients_count,
+            }
+                    
+            return user_analytics
 
     async def get_user(self, user_id) -> T_User:
         user_redis = await redis_get(user_id, T_User)
@@ -96,29 +131,11 @@ class UserServices:
 
     async def get_all_users(self, page: int, limit: int, role: str):
         if role:
-            result = await db.user.filter_all(limit=limit, page=page, role=role)
-            return await format_paginated_response(result, T_User)
+            return await db.user.filter_all(schema=T_User, limit=limit, page=page, role=role)
         else:
-            result = await db.user.get_all(limit=limit, page=page)
-            return await format_paginated_response(result, T_User)
+            users = await db.user.get_all(schema=T_User, limit=limit, page=page)
+            return users
 
-    async def get_all_workers(self, page: int, limit: int):
-        result = await db.user.filter_all(limit=limit, page=page, role="worker")
-        return await format_paginated_response(result, T_User)
-
-    async def get_all_clients(self, page: int, limit: int):
-        result = await db.user.filter_all(limit=limit, page=page, role="client")
-        return await format_paginated_response(result, T_User)
-
-    async def get_user_admin(self, user_id) -> T_User:
-        user_redis = await redis_get(user_id, T_User)
-        if user_redis:
-            return user_redis
-        user = await db.user.filter_by_id(user_id)
-        await redis_set(getattr(user, "id"), T_User(**user.to_dict()))
-        return T_User(**user.to_dict())
-
-    async def get_user_from_token(self, payload=Depends(jwt_svc.authorized_token)) -> T_User:
-        payload_obj = T_TokenData(**payload)
-        user = await self.get_user(payload_obj.user_id)
+    async def get_user_from_token(self, token:TokenPayload =Depends(jwt_svc.authorized_token)) -> T_User:
+        user = await self.get_user(token.user_id)
         return T_User(**user.model_dump())

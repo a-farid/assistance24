@@ -5,7 +5,7 @@ from schemas.user_schemas import T_Email, T_FCMToken, T_PasswordUpdate, T_ResetP
 from services.auth_svc import AuthServices
 from services.jwt_svc import JWTService
 from database import redis_delete
-from settings.standarization import ApiEmailResponse, ApiResponseOne, json_response_one
+from settings.standarization import ApiEmailResponse, ApiResponseOne, TokenPayload, json_response_one
 from settings import Config
 
 router = APIRouter()
@@ -41,44 +41,19 @@ async def login_for_access_token(body: T_Login_User = Body(...), _= Ds(jwt_s.ver
     user = await auth_svc.authenticate_user(**body.model_dump())
     return await jwt_s.create_refresh_access_tokens(user)
 
-@router.post("/logout", status_code=200, response_model=ApiResponseOne[str], description="Logout the user by clearing the authentication cookie.")
-async def logout(access_token=Ds(jwt_s.authorized_refresh_token)):
-    """
-    Logout the user by clearing the authentication cookie.
-    """
-    response = JSONResponse(content={"success": True, "message": "Logged out successfully"})
-
-    # Architectural Shift: Explicitly targeting the shared root domain to wipe the session
-    response.delete_cookie(
-        "access_token", 
-        path="/", 
-        domain=Config.COOKIE_DOMAIN,    # Crucial: Tells browser to clear the subdomain pool
-        httponly=True,                  # Aligned with login security profile
-        secure=Config.COOKIE_SECURE,    # Aligned with local development environment
-        samesite="lax"                  # Aligned with our updated First-Party configuration
-    )
-    
-    response.delete_cookie(
-        "refresh_token", 
-        path="/", 
-        domain=Config.COOKIE_DOMAIN,    # Crucial: Tells browser to clear the subdomain pool
-        httponly=True,                  # Aligned with login security profile
-        secure=Config.COOKIE_SECURE,    # Aligned with local development environment
-        samesite="lax"                  # Aligned with our updated First-Party configuration
-    )
-
-    # Evict the user's active session from the Redis caching layer
-    await redis_delete(access_token.get("user_id"))
-    print("Logout success back")
+@router.post("/logout", status_code=200, response_model=ApiResponseOne[str], description="Logout the user.")
+async def logout(token: TokenPayload=Ds(jwt_s.authorized_token)):
+    response = await jwt_s.logout_clear_tokens()
+    await redis_delete(token.user_id)
     return response
 
 @router.get("/me", response_model=ApiResponseOne[T_User], description="Get the connected user.")
-async def read_connected_user(current_user= Ds(auth_svc.get_user_from_token)):
-    return json_response_one(item=current_user, message="Connected user retrieved succesfully")
+async def read_connected_user(user= Ds(auth_svc.get_user_from_token)):
+    return json_response_one(item=user)
 
 @router.put("/change_password", response_model=ApiResponseOne[str], description="Change the user's password.")
-async def change_password(body: T_PasswordUpdate = Body(...),user: T_User = Ds(auth_svc.get_user_from_token)):
-    await auth_svc.change_password(body.model_dump(), user)
+async def change_password(body: T_PasswordUpdate = Body(...),token: TokenPayload = Ds(jwt_s.authorized_token)):
+    await auth_svc.change_password(body.model_dump(), token)
     return json_response_one(message="Password changed successfully")
 
 @router.put("/set_password_activation", response_model=ApiResponseOne[None], description="Set the user's password.")

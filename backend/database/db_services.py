@@ -6,6 +6,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from functools import lru_cache
 from database.Db_BaseModel import AsyncSessionLocal, DB_BaseModel
 from database.models import Contract, FCMToken, User, Meeting, Notification
+from settings.standarization import ApiResponseAll
+from typing import Dict, Optional as Opt, List, Type, TypeVar, Union
+from sqlalchemy.orm import selectinload
+from pydantic import BaseModel
+
+S = TypeVar("S", bound=BaseModel)
 
 
 class DataBaseService:
@@ -41,15 +47,15 @@ class DataBaseService:
         return record
 
     @classmethod
-    async def filter_all(cls, relationships: Optional[List[str]] = None, limit: int = 10, page: int = 1, **criteria):
+    async def filter_all(cls, schema: Type[S], relationships: Optional[List[str]] = None, limit: int = 10, page: int = 1, **criteria):
         """Filter records and return paginated matches."""
-        items = await cls.model.filter_all(relationships, limit=limit, page=page, **criteria)
+        items = await cls.model.filter_all(schema, relationships, limit=limit, page=page, **criteria)
         return items
 
     @classmethod
-    async def get_all(cls, relationships: Optional[List[str]] = None, limit: int = 10, page: int = 1):
+    async def get_all(cls, schema: Type[S], relationships: Optional[List[str]] = None, limit: int = 10, page: int = 1):
         """Fetch all records with optional relationships and pagination."""
-        items = await cls.model.get_all(relationships, limit=limit, page=page)
+        items = await cls.model.get_all(schema, relationships, limit=limit, page=page)
         return items
 
     @classmethod

@@ -1,7 +1,7 @@
 from datetime import date
 from typing import Optional
 import uuid
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from schemas.user_schemas import T_User
 
 
@@ -21,6 +21,12 @@ class T_Contract(BaseModel):
     hours_confirmed: int = Field(0, ge=0)
     client_id: Optional[uuid.UUID] = Field(default=None)
     worker_id: Optional[uuid.UUID] = Field(default=None)
+
+    model_config = ConfigDict(
+        from_attributes=True,            # Enables seamless object-to-schema serialization
+        populate_by_name=True,           # Allows both camelCase aliases and snake_case keys
+        str_strip_whitespace=True        # Automatically strips padding whitespace from inputs
+    )
 
     @field_validator("hours_confirmed")
     def check_hours_confirmed(cls, v, values):

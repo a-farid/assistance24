@@ -3,7 +3,7 @@ import re
 from typing import Literal, Optional
 import uuid
 # pyrefly: ignore [missing-import]
-from pydantic import BaseModel, EmailStr, Field, StrictStr, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, StrictStr, field_validator
 from enum import Enum
 # pyrefly: ignore [missing-import]
 from pydantic import BaseModel
@@ -29,11 +29,6 @@ class T_Contract_Out(BaseModel):
 class T_Token(BaseModel):
     access_token: str
     token_type: str
-
-class T_TokenData(BaseModel):
-    user_id: str
-    username: str
-    role: Optional[str] = None
 
 class T_FCMToken(BaseModel):
     id: str
@@ -66,13 +61,20 @@ class T_ResetPassword(BaseModel):
     token: str = Field(..., examples=["String@123"])
 
 class T_User(T_Profile):
-    id: Optional[str] = Field(None, examples=["123e4567-e89b-12d3-a456-426614174000"])
+    id: str = Field(examples=["123e4567-e89b-12d3-a456-426614174000"])
     username: StrictStr = Field(..., min_length=3, max_length=50, examples=["admin"])
     email: EmailStr = Field(..., examples=["admin@mail.com"])
     disabled: Optional[bool] = False
     is_verified: Optional[bool] = True
-    role: Optional[str] = Field(None, examples=["worker", "admin", "client"])
+    role: str = Field(examples=["worker", "admin", "client"])
 
+    # Pydantic v2 configuration engine assignment
+    model_config = ConfigDict(
+        from_attributes=True,            # Enables seamless object-to-schema serialization
+        populate_by_name=True,           # Allows both camelCase aliases and snake_case keys
+        str_strip_whitespace=True        # Automatically strips padding whitespace from inputs
+    )
+    
     @field_validator("role")
     def parse_role(cls, v):
         if isinstance(v, str): return RoleEnum(v)

@@ -9,20 +9,17 @@ import UsersPagination from './_components/usersPagination';
 import UsersGridTable from './_components/UsersGridTable';
 import FilterUsersRole from './_components/FilterUsersRole';
 import { FilterRoleType } from '@/utils/interface/user_interfaces';
+import UsersTelemetryHero from './_components/UsersTelemetryHero'; // 💡 Ingress our fresh Hero element
 
 
 export const UsersGridPage = () => {
 
   const t = useTranslations('GetAllUsersPage');  
   
-  // 💡 1. One-Indexed State Management (Backend Baseline)
   const [page, setPage] = useState<number>(1);
   const [limit, setLimit] = useState<number>(3);
   const [roleFilter, setRoleFilter] = useState<FilterRoleType>('all');
-  
 
-
-  // 2. Fetch data slice reactively based on state mutations
   const { data: responseEnvelope, isLoading, error } = useGetUsers({ 
     page, 
     limit, 
@@ -38,6 +35,8 @@ export const UsersGridPage = () => {
 
   return (
     <div className="p-6 space-y-6">
+      <h2 className="text-xl font-semibold text-gray-800 tracking-tight">{t('title')}</h2> 
+      <UsersTelemetryHero totalRecords={total_records} activeFilter={roleFilter} />
       <FilterUsersRole setPage={setPage} setRoleFilter={setRoleFilter} roleFilter={roleFilter}/>
       <UsersGridTable usersList={usersList}/>
       <UsersPagination total_records={total_records} limit={limit} current_page={current_page} setPage={setPage} setLimit={setLimit} />

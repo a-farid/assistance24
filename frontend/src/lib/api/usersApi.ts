@@ -11,10 +11,6 @@ interface UpdateUserPayload {
   id: string;
   userData: Record<string, any>;
 }
-interface CreateUserPayload {
-  id: string;
-  userData: Record<string, any>;
-}
 
 export function useGetUsers({ page, limit, role }: {page: number; limit: number; role?: string}) {
   return useQuery<I_ApiResponseAll<IUser[]>>({
