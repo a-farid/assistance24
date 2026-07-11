@@ -16,6 +16,7 @@ async def create_new_user(body: T_UserInDb = Body(...), _=Ds(jwt_s.roles_allowed
 
 @router.get("/all", status_code=200, response_model=ApiResponseAll[T_User], description="Get all users [admin]")
 async def get_users(page: int = 1, limit: int = 5, role: str = "", dt=Ds(jwt_s.roles_allowed(["admin", "client", "worker"]))):
+    print('dt', dt)
     return await user_service.get_all_users(page=page, limit=limit, role=role)
 
 @router.get("/workers/all", status_code=200, response_model=ApiResponseAll[T_User], description="Get all workers [admin]")

@@ -6,45 +6,31 @@ const PUBLIC_ROUTES = ["/login", "/register", "/forgot_password", "/reset_passwo
 export function middleware(request: NextRequest) {
   const token = request.cookies.get("access_token")?.value;
   const { pathname } = request.nextUrl;
-  console.log('pathname', pathname, { token: !!token });
 
   const isPublicRoute = PUBLIC_ROUTES.some((route) => pathname.startsWith(route));
 
   if (isPublicRoute) {
     if (token) {
-      console.log("Middleware: Public gate hit with active token. Purging session cookies...");
-      
-      // 💡 Architectural Fix: Create the next response block
-      const response = NextResponse.next();
-      
-      // 1. Force the client browser to drop the cookies instantly via Set-Cookie headers
-      response.cookies.set("access_token", "", { path: "/", maxAge: 0, expires: new Date(0) });
-      response.cookies.set("refresh_token", "", { path: "/", maxAge: 0, expires: new Date(0) });
+      // 💡 Option A: Auto-Dashboard Routing
+      // If a user has a valid active session, prevent them from accessing the login page manually.
+      // Send them straight back to the core operational application space.
+      console.log("Middleware: Authenticated identity hitting public space. Re-routing to Dashboard base...");
+      return NextResponse.redirect(new URL("/", request.url));
 
-      // 2. Clear the cookies from the request object headers as well. 
-      // This stops downstream server components on the /login page from reading the stale token during this request cycle.
-      request.cookies.delete("access_token");
-      request.cookies.delete("refresh_token");
-      
-      // Sync request headers with the modified cookie state
-      const modifiedResponse = NextResponse.next({
-        request: {
-          headers: request.headers,
-        },
-      });
-
-      // Copy the deletion headers over to ensure they reach the browser
-      modifiedResponse.cookies.set("access_token", "", { path: "/", maxAge: 0, expires: new Date(0) });
-      modifiedResponse.cookies.set("refresh_token", "", { path: "/", maxAge: 0, expires: new Date(0) });
-
-      return modifiedResponse;
+      /* 
+      // 💡 Option B: Strict Session Purge (If prefer to force a reset instead)
+      const clearResponse = NextResponse.next();
+      clearResponse.cookies.set("access_token", "", COOKIE_OPTIONS);
+      clearResponse.cookies.set("refresh_token", "", COOKIE_OPTIONS);
+      return clearResponse;
+      */
     }
     return NextResponse.next();
   }
 
   try {
     if (!token) {
-      console.log("Middleware: Protected route requested without token. Blocking ingress.");
+      console.warn("Middleware: Protected route requested without token. Blocking ingress.");
       return NextResponse.redirect(new URL("/login", request.url));
     }
     

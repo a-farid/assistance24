@@ -15,11 +15,9 @@ type Props = {
   fields: any;
   isLoading: boolean;
   children?: ReactNode;
-
 };
 
-const CustomFormik = ({initialValues,formSchema,onSubmit,fields,isLoading,children
-}: Props) => {
+const CustomFormik = ({ initialValues, formSchema, onSubmit, fields, isLoading, children }: Props) => {
   type FormValues = z.infer<typeof formSchema>;
 
   return (
@@ -31,172 +29,116 @@ const CustomFormik = ({initialValues,formSchema,onSubmit,fields,isLoading,childr
     >
       {(formik) => {
         return (
-          <>{children}
-          <Form>
-            {fields.data.map((field: IField, index: number) => (
-              <div
-                key={index}
-                className="w-full grid grid-cols-3 my-5 relative"
-              >
-                <label
-                  htmlFor={field.name}
-                  className="col-span-1 font-bold p-2"
-                >
-                  {field.label}
-                </label>
-                <>
-                  {(() => {
-                    switch (field.type) {
-                      case "select":
-                        return (
-                          <>
+          <>
+            {children}
+            <Form>
+              {fields.data.map((field: IField, index: number) => (
+                // 💡 Architectural Fix: Maintain simple grid row structure without clipping hazards
+                <div key={index} className="w-full grid grid-cols-3 my-5 items-start">
+
+                  {/* Column 1: Semantic Labels */}
+                  <label htmlFor={field.name} className="col-span-1 font-bold p-2 text-gray-700">
+                    {field.label}
+                  </label>
+
+                  {/* Column 2 & 3: Input Controls & Inline Validation Errors */}
+                  <div className="col-span-2 flex flex-col relative w-full">
+                    {(() => {
+                      switch (field.type) {
+                        case "select":
+                          return (
                             <Field
-                              className="col-span-2 font-bold p-2 border w-full"
+                              className="font-bold p-2 border w-full rounded"
                               autoComplete={field.autocomplete || "off"}
-                              as={field.type}
-                              type={field.type}
+                              as="select"
                               id={field.name}
                               name={field.name}
                             >
-                              <option
-                                key="{index}"
-                                value=""
-                                className="text-center"
-                              >
+                              <option value="" className="text-center">
                                 ---------- Select -----------
                               </option>
                               {field.options &&
-                                field.options.map((op, index) => (
-                                  <option key={index} value={op.value}>
+                                field.options.map((op, idx) => (
+                                  <option key={idx} value={op.value}>
                                     {op.label}
                                   </option>
                                 ))}
                             </Field>
-                            <div></div>
-                            <div className="col-span-2 grid">
-                              <ErrorMessage
-                                name={field.name}
-                                component={FormError}
-                                className="absolute top-0 right-0 col-span-3"
-                              />
-                            </div>
-                          </>
-                        );
-                      case "radio":
-                        return (
-                          <>
-                            <div className="col-span-2 flex items-center justify-start gap-2">
+                          );
+                        case "radio":
+                          return (
+                            <div className="flex items-center justify-start gap-4 p-2">
                               {field.options &&
-                                field.options.map((op, index) => (
-                                  <label
-                                    key={index}
-                                    className="text-center mx-[2px]"
-                                  >
-                                    <Field
-                                      className="mx-auto"
-                                      type={field.type}
-                                      id={field.name}
-                                      name={field.name}
-                                      value={op.value}
-                                    />
-                                    <span className="ml-[2px]">{op.label}</span>
+                                field.options.map((op, idx) => (
+                                  <label key={idx} className="flex items-center gap-1 cursor-pointer">
+                                    <Field type="radio" id={`${field.name}_${idx}`} name={field.name} value={op.value} />
+                                    <span>{op.label}</span>
                                   </label>
                                 ))}
                             </div>
-                            <div></div>
-                            <div className="col-span-2 grid">
-                              <ErrorMessage
-                                name={field.name}
-                                component={FormError}
-                                className="absolute top-0 right-0 col-span-3"
-                              />
-                            </div>
-                          </>
-                        );
-                      case "file":
-                        return (
-                          <>
+                          );
+                        case "file":
+                          return (
                             <input
-                              className="col-span-2 font-bold p-2 border w-full"
-                              type={field.type}
+                              className="font-bold p-2 border w-full rounded"
+                              type="file"
                               id={field.name}
                               name={field.name}
                               onChange={(event: any) => {
-                                formik.setFieldValue(
-                                  field.name,
-                                  event.currentTarget.files[0]
-                                );
+                                formik.setFieldValue(field.name, event.currentTarget.files[0]);
                               }}
                             />
-                            <div></div>
-                            <div className="col-span-2 grid">
-                              <ErrorMessage
-                                name={field.name}
-                                component={FormError}
-                                className="absolute top-0 right-0 col-span-3"
-                              />
-                            </div>
-                          </>
-                        );
-                      case "number":
-                      case "tel":
-                      case "checkbox":
-                      case "date":
-                      case "time":
-                      case "text":
-                        return (
-                          <>
+                          );
+                        case "number":
+                        case "tel":
+                        case "checkbox":
+                        case "date":
+                        case "time":
+                        case "text":
+                          return (
                             <Field
-                              className="col-span-2 font-bold p-2 border w-full"
-                              autoComplete={field.autocomplete}
-                              as={"input"}
+                              className="font-bold p-2 border w-full rounded"
+                              autoComplete={field.autocomplete || "off"}
+                              as="input"
                               type={field.type}
                               id={field.name}
                               name={field.name}
-                              step="1"
                             />
-                            <div></div>
-                            <div className="col-span-2 grid">
-                              <ErrorMessage
-                                name={field.name}
-                                component={FormError}
-                                className="absolute top-0 right-0 col-span-3"
-                              />
-                            </div>
-                          </>
-                        );
-                      case "password":
-                      case "check_db":
-                      case "custom":
-                        return field.render
-                          ? field.render(formik, field.name)
-                          : null;
-                      default:
-                        return <h1>Please choose a valid field type</h1>;
-                    }
-                  })()}
-                </>
-              </div>
-            ))}
-            <div className="w-full flex items-center justify-center">
-              {isLoading ? (
-                <div>
-                  <Loading />
-                </div>
-              ) : (
-                <Button
-                  variant="contained"
-                  type="submit"
-                  className="my-3 mx-auto bg-slate-500 w-full"
-                  disabled={!formik.isValid || formik.isSubmitting}
-                >
-                  {fields.submitBtn}
-                </Button>
-              )}
-            </div>
-          </Form>
-          </>
+                          );
+                        case "password":
+                        case "check_db":
+                        case "custom":
+                          return field.render ? field.render(formik, field.name) : null;
+                        default:
+                          return <h1 className="text-red-500 font-bold">Invalid Field Configuration</h1>;
+                      }
+                    })()}
 
+                    {/* 💡 Architectural Fix: Error message container positioned safely directly under the input field */}
+                    <div className="w-full min-h-[20px] mt-1 text-left">
+                      <ErrorMessage name={field.name} component={FormError} />
+                    </div>
+                  </div>
+
+                </div>
+              ))}
+
+              <div className="w-full flex items-center justify-center mt-6">
+                {isLoading ? (
+                  <Loading />
+                ) : (
+                  <Button
+                    variant="contained"
+                    type="submit"
+                    className="bg-slate-600 hover:bg-slate-700 w-full text-white py-2"
+                    disabled={!formik.isValid || formik.isSubmitting}
+                  >
+                    {fields.submitBtn || "Submit"}
+                  </Button>
+                )}
+              </div>
+            </Form>
+          </>
         );
       }}
     </Formik>
@@ -204,4 +146,3 @@ const CustomFormik = ({initialValues,formSchema,onSubmit,fields,isLoading,childr
 };
 
 export default CustomFormik;
-1;

@@ -6,7 +6,7 @@ import { useAuthAuthorization } from '@/lib/store/authStore';
 
 const AdminUsersPage = () => {
 
-    const { hasRole} = useAuthAuthorization();
+  const { hasRole} = useAuthAuthorization();
   
 
   return (

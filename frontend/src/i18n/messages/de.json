@@ -15,6 +15,13 @@
     "title": "Willkommen zurück",
     "forgetPw" : "Passwort vergessen?"
   },
+  "ChangePwPage": {
+    "title": "Passwort ändern",
+    "changePwBtn": "Passwort ändern",
+    "old_password": "Aktuelles Passwort",
+    "new_password": "Neues Passwort",
+    "new_password_confirm": "Neues Passwort bestätigen"
+  },
   "ProfilePage": {
     "title": "Profil",
     "edit_title": "Profil bearbeiten",

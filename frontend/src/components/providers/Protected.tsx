@@ -19,10 +19,7 @@ export const Protected: React.FC<ProtectedProps> = ({ children, requiredRole, sh
 
     // If an unauthenticated profile tries to access a protected route, bounce them out
     if (!isAuthenticated || !user) {
-      console.log('Noth authenticated, and no user');
       if (pathname !== '/login' && pathname !== '/register') {
-        log.warn('Unauthenticated access attempt intercepted. Routing to login gateway.');
-        console.log('It must go to /login in here');
         router.replace('/login');
       }
     }
@@ -39,13 +36,14 @@ export const Protected: React.FC<ProtectedProps> = ({ children, requiredRole, sh
     if (pathname === '/login' || pathname === '/register') {
       return <>{children}</>;
     }
-    console.log('showLoader', showLoader);
     return showLoader ? <AuthLoader /> : null;
   }
 
-  // 3. Authorization Check: Validate explicitly targeted structural roles
+  // // 3. Authorization Check: Validate explicitly targeted structural roles
   if (requiredRole) {
     const rolesArray = Array.isArray(requiredRole) ? requiredRole : [requiredRole];
+    console.log('requiredRole', requiredRole);
+    console.log('rolesArray', rolesArray);
     if (!rolesArray.includes(user.role)) {
       log.warn('ProtectedRoute', `Authorization failed for role: ${user.role} on path: ${pathname}`);
 

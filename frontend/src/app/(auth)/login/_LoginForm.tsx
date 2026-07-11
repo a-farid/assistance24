@@ -24,7 +24,6 @@ const initialValues: FormValues = { username: "", password: "" };
 function LoginForm() {
   const t = useTranslations('LoginPage');
   const router = useRouter();
-  
   // 💡 1. Initialize our decoupled TanStack session mutation channel
   const { mutate: login, isPending } = useLoginMutation();
 
@@ -32,7 +31,6 @@ function LoginForm() {
     { label: "Username", name: "username", type: "text" },
     { label: "Password", name: "password", type: "password" },
   ]);
-  
   // 💡 2. Fixed Synchronous Event Handler Routing
   const onSubmit = (values: FormValues) => {
     
@@ -54,10 +52,7 @@ function LoginForm() {
 
   // 💡 3. Component level return statement (Correctly scoped out of onSubmit)
   return (
-    <div className="max-w-[600px] mx-auto p-4">
-      {isPending ? (
-        <Loading />
-      ) : (
+    <div className="mx-auto">
         <CustomFormik
           initialValues={initialValues}
           formSchema={formSchema}
@@ -65,7 +60,6 @@ function LoginForm() {
           fields={LoginFields}
           isLoading={isPending}
         />
-      )}
     </div>
   );
 }

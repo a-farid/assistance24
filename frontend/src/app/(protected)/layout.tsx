@@ -1,8 +1,3 @@
-/**
- * Enhanced Protected Layout with New Auth System
- * Replace your existing protected layout with this improved version
- */
-
 import Protected from "../../components/providers/Protected";
 import { Navbar } from "../../components/Layout/Navbar";
 import Sidebar from "../../components/Layout/Sidebar";

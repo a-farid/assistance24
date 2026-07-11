@@ -11,18 +11,11 @@ interface LoginCredentials {
   username: string;
   password: string;
 }
-
-interface LoginResponse {
-  success: boolean;
-  data?: {
-    access_token: string;
-    refresh_token: string;
-    user: any; // Adjust this type based on your actual user data structure
-  };
-  message?: string;
+interface ChangePwredentials {
+  old_password: string;
+  new_password: string;
 }
 
-// ✅ 1. Replicating login()
 export function useLoginMutation() {
   const {setUser} = useAuthStore();
   const queryClient = useQueryClient();
@@ -40,6 +33,15 @@ export function useLoginMutation() {
         queryClient.clear();
       }
     },
+  });
+}
+
+export function useChangePwMutation() {
+  return useMutation<I_ApiResponseOne<undefined>, Error, ChangePwredentials>({
+    mutationFn: async (credentials: ChangePwredentials) => {
+      const response = await api.put("/auth/change_password", credentials);
+      return response.data;
+    }
   });
 }
 

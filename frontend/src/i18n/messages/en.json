@@ -15,6 +15,13 @@
     "title": "Welcome to our platform Assistenz365",
     "forgetPw" : "Forget password?"
   },
+  "ChangePwPage": {
+    "title": "Change your Password",
+    "changePwBtn": "Change Password",
+    "old_password": "Current Password",
+    "new_password": "New Password",
+    "new_password_confirm": "Confirm New Password"
+  },
   "ProfilePage": {
     "title": "Profile",
     "edit_title": "Edit profile",

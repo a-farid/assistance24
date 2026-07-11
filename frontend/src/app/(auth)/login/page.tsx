@@ -14,9 +14,9 @@ export const metadata: Metadata = {
 async function LoginPage({}: Props) {
   const t = await getTranslations("LoginPage");
   return (
-    <div className="border p-20 max-w-md mx-auto mt-52">
+    <div className="border-2 p-5 max-w-md mx-auto mt-52">
       <div>
-        <h1 className="w-full text-center font-bold text-[20px] mb-5">{t("title")}</h1>
+        <h2>{t("title")}</h2>
       </div>
       <div>
         <div className="flex items-center flex-col w-full">
@@ -25,7 +25,7 @@ async function LoginPage({}: Props) {
         </div>
       </div>
       <div className="flex items-center justify-center w-full">
-        <h1 className="text-center">{t('forgetPw')}</h1>
+        <p className="text-center">{t('forgetPw')}</p>
         <Link href={"/forgot_password"}>
           <Button className="w-full text-center ml-2" variant="text">
             Cliquer ici

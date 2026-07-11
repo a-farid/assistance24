@@ -66,9 +66,12 @@ services:
     working_dir: /app
     volumes:
       - ./frontend:/app:cached
+      - /workspace/frontend/.next
       - /app/node_modules
+
     environment:
       - NODE_ENV=development
+      - WATCHPACK_POLLING=true
       - NEXT_PUBLIC_API_URL=http://api.dev.local/api
     command: ["npm", "run", "dev", "--", "--hostname", "0.0.0.0"]
     extra_hosts:

@@ -23,14 +23,10 @@ function Profile({ setOpenProfileBar }: ProfileProps) {
   // 💡 2. Clean Streamlined Event Handler
    const handleLogout = () => {
     log.info("ProfileBar", "Initiating session termination sequence...");
-    toast.success("Start logout")
-    
-
-    
+      
     logout(undefined, {
       onSuccess: (responseData: any) => {
         const message = responseData?.message || "Logged out successfully.";
-        console.log('responseData-logout', responseData);
         toast.success(message);
         setOpenProfileBar(false);
         router.push("/login"); 

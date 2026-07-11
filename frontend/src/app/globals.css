@@ -61,14 +61,20 @@
 .bg-gradient-global {
   @apply bg-gray-50 bg-no-repeat dark:bg-gradient-to-b dark:from-gray-900 dark:to-gray-700;
 }
+h1 {
+  @apply font-extrabold text-3xl my-5 text-blue-900 dark:text-blue-300 text-center w-full;
+}
 h2 {
-  @apply font-extrabold text-3xl my-5 text-blue-900 dark:text-blue-300 w-full;
+  @apply font-bold text-3xl my-5 text-blue-900 dark:text-blue-300 text-center w-full;
 }
 h3 {
-  @apply font-bold text-2xl my-4 text-blue-800 dark:text-blue-400;
+  @apply font-bold text-2xl my-4 text-blue-900 dark:text-blue-300;
 }
 h4 {
-  @apply font-bold text-xl my-3 text-blue-700 dark:text-blue-300;
+  @apply font-bold text-xl my-3 text-blue-900 dark:text-blue-300;
+}
+h5 {
+  @apply font-bold text-lg my-2 text-blue-900 dark:text-blue-300;
 }
 aside {
   @apply hidden 900px:flex w-56 h-screen fixed inset-y-0 left-0 z-50;
@@ -163,11 +169,70 @@ input[type="number"] {
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* =========================================================================
+   📦 PRODUCTION TOKENS & ELEMENT STYLING EXPANSIONS
+   ========================================================================= */
+
 @layer base {
+  /* Enforce smooth visual properties across the entire layout matrix */
+  html {
+    @apply scroll-smooth antialiased selection:bg-primary/20 selection:text-primary;
+  }
+
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground min-h-screen font-normal tracking-normal;
+  }
+
+  /* 💡 Paragraph Tag Standardizer: Enforces uniform line-height and text color */
+  p {
+    @apply text-base leading-relaxed text-muted-foreground font-normal max-w-prose mb-3;
+  }
+
+  /* 💡 Anchor Tag Standardizer: Sets default link and focus rings for keyboard navigation */
+  a {
+    @apply text-primary underline-offset-4 hover:underline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded;
+  }
+
+  /* 💡 Global Form Field Optimization: Unifies basic focus rings for custom UI items */
+  textarea,
+  select {
+    @apply border-border bg-card text-card-foreground focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition-shadow rounded-sm p-2;
+  }
+
+  /* 💡 Interactive State Micro-Transitions */
+  button:focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+
+  /* 💡 Code blocks & telemetry layout logging fields */
+  code,
+  pre {
+    @apply font-mono text-sm bg-muted text-muted-foreground rounded px-1.5 py-0.5;
+  }
+}
+
+/* =========================================================================
+   🛠️ UTILITY CLASS ADDITIONS: ADVANCED ACCESSIBILITY
+   ========================================================================= */
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Modern accessible scrollbar customization targeting telemetry monitoring tables */
+  .custom-scrollbar {
+    &::-webkit-scrollbar {
+      @apply w-2 h-2;
+    }
+    &::-webkit-scrollbar-track {
+      @apply bg-muted/30 rounded;
+    }
+    &::-webkit-scrollbar-thumb {
+      @apply bg-muted-foreground/30 hover:bg-muted-foreground/50 rounded transition-colors;
+    }
   }
 }
