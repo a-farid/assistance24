@@ -78,5 +78,46 @@
     "deleteSuccess": "Client deleted successfully",
     "deleteError": "Error deleting client. Please try again.",
     "toggleStatus": "Toggle Status"
+  },
+    "ResetPwPage": {
+    "title": "Reset Password",
+    "resetPwBtn": "Reset Password",
+    "new_password": "New Password",
+    "new_password_confirm": "Confirm New Password"
+  },
+  "errors": {
+    "password": {
+      "min": "Minimum of 6 characters required",
+      "uppercase": "Must contain at least one uppercase letter",
+      "numeric": "Must contain at least one numeric digit",
+      "special": "Must contain at least one special character (!@#$%^&*()_?><)",
+      "mismatch": "Passwords do not match"
+    },
+    "text": {
+      "min": "Minimum of 3 characters required",
+      "alphanumeric": "Only alphanumeric characters and spaces are allowed"
+    },
+    "email": {
+      "invalid": "Invalid email format"
+    },
+    "phone": {
+      "invalid": "Invalid phone number format"
+    },
+    "number": {
+      "positive": "Number must be a positive value"
+    },
+    "code": {
+      "length": "Code must be exactly 4 characters long"
+    },
+    "checkbox": {
+      "required": "This field must be checked to proceed"
+    },
+    "uuid": {
+      "invalid": "Invalid system identifier format"
+    },
+    "date": {
+      "invalid": "Invalid timestamp format",
+      "future": "Date must be set in the future"
+    }
   }
 }

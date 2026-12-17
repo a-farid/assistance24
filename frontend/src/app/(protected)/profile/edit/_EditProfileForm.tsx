@@ -1,35 +1,31 @@
 "use client";
 import { z } from "zod";
-import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import CustomFormik from "@/components/custom/CustomFormik"; // 
+import CustomFormik from "@/components/custom/CustomFormik";
 import Loading from "@/components/custom/Loading";
 import { useTranslations } from 'next-intl';
 import { FormField } from "@/utils/interface/FormikField";
 import LinesSkeleton from "@/components/shared/LinesSkeleton";
-// import { useEditConnectedUserMutation } from "@/lib/features/users/usersApi"; // Will be deleted
 import { useAuthStore } from "@/lib/store/authStore";
 import log from "@/utils/logger";
 import { useEditConnectedUser } from "@/lib/api/usersApi";
+import { getPhoneValidation, getTextValidation } from "@/utils/validators";
 
 
 
-const formSchema = z.object({
-  adress: z.string().min(3, { message: "Minimum of 3 characters" }).optional(),
-  first_name: z.string().min(3, { message: "Minimum of 3 characters" }).optional(),
-  last_name: z.string().min(6, { message: "Minimum of 3 characters" }).optional(),
-  phone: z
-    .string()
-    .min(6, { message: "Minimum of 6 characters" })
-    .regex(/^\+?[1-9]\d{1,14}$/, { message: "Invalid phone number format" })
-    .optional(),
-});
+
 
 function EditProfileForm({ }: {}) {
   const router = useRouter();
-  const { user, isLoading, setUser } = useAuthStore();
+  const { user, isLoading } = useAuthStore();
   const t = useTranslations('ProfilePage');
+  const formSchema = z.object({
+    adress: getTextValidation(t).optional(),
+    first_name: getTextValidation(t).optional(),
+    last_name: getTextValidation(t).optional(),
+    phone: getPhoneValidation(t).optional(),
+  });
 
   // 💡 1. Initialize the TanStack Mutation Executer
   const { mutate: editConnectedUser, isPending } = useEditConnectedUser();

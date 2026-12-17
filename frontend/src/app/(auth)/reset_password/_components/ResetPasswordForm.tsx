@@ -3,16 +3,23 @@ import { z } from "zod";
 import toast from "react-hot-toast";
 import CustomFormik from "@/components/custom/CustomFormik";
 import { useSearchParams, useRouter } from "next/navigation";
-
 import { ResetPasswordFields } from "./ResetPassword";
 import axios from "axios";
 import { useEffect } from "react";
+import { getPasswordValidation } from "@/utils/validators";
+import { useTranslations } from "next-intl";
 
-const formSchema = z
+
+type Props = {};
+function ResetPasswordForm({}: Props) {
+  const t = useTranslations("ResetPwPage");
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const token = searchParams.get("token");
+  const formSchema = z
   .object({
-    password: z.string().min(6, { message: "Minimum of 6 characters" })
-      .regex(/[!@#$%^&*(),.?":{}|<>]/, { message: "Must contain at least one special character" }),
-    password2: z.string().min(6, { message: "Minimum of 6 characters" }),
+    password: getPasswordValidation(t),
+    password2: getPasswordValidation(t),
   })
   .refine((data) => data.password === data.password2, {
     message: "Passwords must match",
@@ -24,12 +31,6 @@ const initialValues = {
   password: "",
   passwor2: "",
 };
-
-type Props = {};
-function ResetPasswordForm({}: Props) {
-  const searchParams = useSearchParams();
-  const router = useRouter();
-  const token = searchParams.get("token");
 
 
   useEffect(() => {
@@ -54,7 +55,6 @@ function ResetPasswordForm({}: Props) {
         }
       }
     }}
-
 
   return (
     <div className="max-w-[600px] mx-auto">

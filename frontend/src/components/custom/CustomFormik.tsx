@@ -42,7 +42,7 @@ const CustomFormik = ({ initialValues, formSchema, onSubmit, fields, isLoading, 
                   </label>
 
                   {/* Column 2 & 3: Input Controls & Inline Validation Errors */}
-                  <div className="col-span-2 flex flex-col relative w-full">
+                  <div className="col-span-2 flex flex-col relative w-full h-7">
                     {(() => {
                       switch (field.type) {
                         case "select":
@@ -114,7 +114,6 @@ const CustomFormik = ({ initialValues, formSchema, onSubmit, fields, isLoading, 
                       }
                     })()}
 
-                    {/* 💡 Architectural Fix: Error message container positioned safely directly under the input field */}
                     <div className="w-full min-h-[20px] mt-1 text-left">
                       <ErrorMessage name={field.name} component={FormError} />
                     </div>

@@ -16,7 +16,7 @@ export const Passwordfield = (formik: FormikProps<any>, fieldName: string) => {
           id={fieldName}
           name={fieldName}
           />
-          <div className="mx-2 absolute right-0 top-[25%] transform -translate-y-1/2" onClick={() => setShowPassword(!showPassword)}>
+          <div className="mx-2 absolute right-0 top-[20px] transform -translate-y-1/2" onClick={() => setShowPassword(!showPassword)}>
             {showPassword ? <AiOutlineEyeInvisible /> : <AiOutlineEye />}
           </div>
       </>

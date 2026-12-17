@@ -11,18 +11,26 @@ import { useCreateUser } from "@/lib/api/usersApi";
 import { I_ApiResponseOne } from "@/utils/interface/standard_interface";
 import { IUser } from "@/utils/interface/user_interfaces";
 import log from "@/utils/logger";
+import { getEmailValidation, getPhoneValidation, getTextValidation } from "@/utils/validators";
 
-const formSchema = z.object({
-  first_name: z.string().min(1, { message: "First name is required" }),
-  last_name: z.string().min(1, { message: "Last name is required" }),
-  adress: z.string().min(5, { message: "Address must be at least 5 characters" }),
-  phone: z.string().min(8, { message: "Phone number is required" }),
-  email: z.string().email({ message: "Invalid email address" }),
-  username: z.string().min(3, { message: "Username must be at least 3 characters" }),
+
+function CreateUserForm() {
+  const t = useTranslations("CreateUserPage");
+  const tErrors = useTranslations('errors');
+
+  const locale = useLocale();
+  const router = useRouter();
+
+  const formSchema = z.object({
+  first_name: getTextValidation(tErrors),
+  last_name: getTextValidation(tErrors),
+  adress: getTextValidation(tErrors),
+  phone: getPhoneValidation(tErrors),
+  email: getEmailValidation(tErrors),
+  username: getTextValidation(tErrors),
   role: z.enum(["client", "worker"], { required_error: "Role is required" }),
 });
 type FormValues = z.infer<typeof formSchema>;
-
 const initialValues: FormValues = {
   first_name: "",
   last_name: "",
@@ -30,20 +38,15 @@ const initialValues: FormValues = {
   phone: "",
   email: "",
   username: "",
-  role: "client", // optional: default role to prevent empty
+  role: "client",
 };
-
-function CreateUserForm() {
-  const t = useTranslations("CreateUserPage");
-  const locale = useLocale();
-  const router = useRouter();
-
   const CreateUserFields = locale === "de" ? CreateUserFields_de : CreateUserFields_en;
   const formField = new FormField(CreateUserFields.submitBtn, CreateUserFields.data);
 
   const { mutate: createUser, isPending } = useCreateUser();
 
   const onSubmit = async (values: FormValues) => {
+    console.log('useCreateUser', values);
     createUser(values, {
       onSuccess: (responseData: I_ApiResponseOne<IUser>) => {
         log.info("LoginForm", t("userCreatedSuccessfully"));

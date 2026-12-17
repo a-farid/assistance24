@@ -5,10 +5,10 @@ import CustomFormik from "@/components/custom/CustomFormik";
 import { ResetPasswordFields } from "./ForgotPassword";
 import axios from "axios";
 import { useRouter } from "next/navigation";
+import { getEmailValidation } from "@/utils/validators";
 
 
-
-const formSchema = z.object({email: z.string().email()})
+const formSchema = z.object({email: getEmailValidation})
 
 type FormValues = z.infer<typeof formSchema>;
 const initialValues = {

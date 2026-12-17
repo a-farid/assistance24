@@ -78,6 +78,47 @@
     "deleteSuccess": "Kunde erfolgreich gelöscht",
     "deleteError": "Fehler beim Löschen des Kunden. Bitte versuchen Sie es erneut.",
     "toggleStatus": "Status ändern"
+  },
+  "ResetPwPage": {
+    "title": "Passwort zurücksetzen",
+    "resetPwBtn": "Passwort zurücksetzen",
+    "new_password": "Neues Passwort",
+    "new_password_confirm": "Neues Passwort bestätigen"
+  },
+  "errors": {
+    "password": {
+      "min": "Mindestens 6 Zeichen erforderlich",
+      "uppercase": "Muss mindestens einen Großbuchstaben enthalten",
+      "numeric": "Muss mindestens eine Ziffer enthalten",
+      "special": "Muss mindestens ein Sonderzeichen enthalten (!@#$%^&*()_?><)",
+      "mismatch": "Passwörter stimmen nicht überein"
+    },
+    "text": {
+      "min": "Mindestens 3 Zeichen erforderlich",
+      "alphanumeric": "Es sind nur alphanumerische Zeichen und Leerzeichen erlaubt"
+    },
+    "email": {
+      "invalid": "Ungültiges E-Mail-Format"
+    },
+    "phone": {
+      "invalid": "Ungültiges Telefonnummernformat"
+    },
+    "number": {
+      "positive": "Der Wert muss eine positive Zahl sein"
+    },
+    "code": {
+      "length": "Der Code muss genau 4 Zeichen lang sein"
+    },
+    "checkbox": {
+      "required": "Dieses Feld muss ausgefüllt werden, um fortzufahren"
+    },
+    "uuid": {
+      "invalid": "Ungültiges Format für die Systemkennung"
+    },
+    "date": {
+      "invalid": "Ungültiges Zeitstempelformat",
+      "future": "Das Datum muss in der Zukunft liegen"
+    }
   }
 }
 

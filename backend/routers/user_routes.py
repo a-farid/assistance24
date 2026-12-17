@@ -11,6 +11,7 @@ jwt_s = JWTService()
 
 @router.post("/create", status_code=201, response_model=ApiResponseOne[T_User],  description="Create a new user [admin]")
 async def create_new_user(body: T_UserInDb = Body(...), _=Ds(jwt_s.roles_allowed(["admin"]))):
+    print('body', body)
     new_user = await user_service.create_user(body)
     return json_response_one(item=new_user, message="User created succesfully")
 

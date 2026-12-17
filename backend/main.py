@@ -19,6 +19,4 @@ register_all_routes(app)
 # Root endpoint testing GITS
 @app.get("/", description="Root endpoint for the API")
 def read_root():
-    return {"success": True, "detail": "Test API is running"}
-
-
+    return {"success": True, "detail": "Test API is running succsefully"}

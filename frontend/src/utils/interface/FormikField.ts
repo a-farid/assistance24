@@ -41,7 +41,7 @@ export class FormField implements FormikField {
   submitBtn: any;
   data: IField[];
 
-  constructor(submitBtn: string, fields: { label: string; name: string; type: IField["type"] }[]) {
+    constructor(submitBtn: string, fields: { label: string; name: string; type: IField["type"], options?: { label: string; value: string }[] }[]) {
     this.submitBtn = submitBtn;
     this.data = fields.map((field) => ({
       ...field,

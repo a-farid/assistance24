@@ -5,20 +5,21 @@ import { Formik, Form, Field, ErrorMessage } from "formik";
 import { z } from "zod";
 import FormError from "@/components/custom/FormError";
 import { useSelector } from "react-redux";
-import { validateForm } from "@/utils/validators";
+import { getCodeValidation, validateForm } from "@/utils/validators";
+import { useTranslations } from "next-intl";
 
 type Props = {
   setRoute: (route: string) => void;
 };
-const signupSchema = z.object({
-  activation_code: z.string().min(4).max(4),
-});
-type FormValues = z.infer<typeof signupSchema>;
-
-const initialValues = { activation_code: "" };
 
 function VerificationForm({ setRoute }: Props) {
   const { token } = useSelector((state: any) => state.auth);
+  const t = useTranslations('VerificationPage');
+  const tErrors = useTranslations('errors');
+  const signupSchema = z.object({activation_code: getCodeValidation(tErrors)});
+  type FormValues = z.infer<typeof signupSchema>;
+  
+  const initialValues = { activation_code: "" };
  
   const onSubmit = async ({ activation_code }: FormValues) => {
     try {

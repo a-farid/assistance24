@@ -5,25 +5,27 @@ import { z } from "zod";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import CustomFormik from "@/components/custom/CustomFormik";
-import Loading from "@/components/custom/Loading";
 import { useTranslations } from 'next-intl';
 import { FormField } from "@/utils/interface/FormikField";
 import { useLoginMutation } from "@/lib/api/authApi";
 import log from "@/utils/logger";
 import { I_ApiResponseOne } from "@/utils/interface/standard_interface";
 import { IUser } from "@/utils/interface/user_interfaces";
+import { getPasswordValidation, getTextValidation } from "@/utils/validators";
 
-const formSchema = z.object({
-  username: z.string().min(3, { message: "Minimum of 3 characters required" }),
-  password: z.string().min(6, { message: "Minimum of 6 characters required" }),
-});
 
-type FormValues = z.infer<typeof formSchema>;
-const initialValues: FormValues = { username: "", password: "" };
 
 function LoginForm() {
   const t = useTranslations('LoginPage');
+  const tErrors = useTranslations('errors');
   const router = useRouter();
+  const formSchema = z.object({
+  username: getTextValidation(tErrors),
+  password: getPasswordValidation(tErrors),
+  });
+
+type FormValues = z.infer<typeof formSchema>;
+const initialValues: FormValues = { username: "", password: "" };
   // 💡 1. Initialize our decoupled TanStack session mutation channel
   const { mutate: login, isPending } = useLoginMutation();
 

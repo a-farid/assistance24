@@ -109,6 +109,7 @@ export function useCreateUser() {
   // 💡 4. Bind the mutation payload strictly to our UpdateUserPayload interface structure
   return useMutation<I_ApiResponseOne<IUser>, Error, IProfile>({
     mutationFn: async (userData: IProfile) => {
+      console.log('userData', userData);
       const response = await api.post(`/users/create`, userData);
       return response.data as I_ApiResponseOne<IUser>;
     },
